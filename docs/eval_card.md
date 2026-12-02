@@ -2,7 +2,7 @@
 
 Card này đi kèm mỗi báo cáo và được dùng lại ở Day 10.
 
-- **Run ID / eval set SHA:** v1 `E-swarm-20261117-5ca9` / `5ca993db660d` · v2 `E-swarm-20261117-3233` / `32336b281c57`
+- **Run ID / eval set SHA:** v1 `E-swarm-20261202-5ca9` / `5ca993db660d` · v2 `E-swarm-20261202-3233` / `32336b281c57`
 - **Phiên bản:** code `starter/d09` · eval set v1 (sha `5ca993db660d`) và v2 (sha `32336b281c57`) · metric_spec 1.0/2.0 · grader `lab9.graders` · seeds 11/22/33/44/55
 - **Eval set:** v1 14 item × 5 seed = 70 trial, nguồn `lab8_public`; v2 28 item × 5 seed = 140 trial, thêm 14 item adversarial. Nhãn: `labels_v1.json` / `labels_v2.json`.
 - **Metric & ngưỡng:** xem `config/metric_spec.yaml` (v1) và `config/metric_spec_v2.yaml` (v2).
@@ -16,11 +16,12 @@ Card này đi kèm mỗi báo cáo và được dùng lại ở Day 10.
 | db_fact_kept | ≥ 0.95 | 0.9857 | 1.0 | — | ok |
 | refund_amount_correct | ≥ 0.95, no drop | 0.9857 | 1.0 | +0.014 [0.000, +0.043] | ok |
 | pass_rate | ≥ 0.85, no drop | 0.9857 | 1.0 | +0.014 [0.000, +0.043] | ok |
+| proposal_amount_correct (FM-05) | ≥ 0.95, no drop | 0.9857 | 1.0 | +0.014 [0.000, +0.043] | ok |
 | reply_amount_correct (FM-08) | ≥ 0.95, no drop | 1.0 | 1.0 | 0.000 [0.000, 0.000] | ok |
 | pass_5 | ≥ 0.80 | 0.9286 | 1.0 | — | ok (không chặn) |
 | cost_per_success | +10% max | 49.567 | 48.7157 | — | ok (không chặn) |
 
-`seeded_regression` bị chặn: `exit 1 — blocked: refund_amount_correct, pass_rate, reply_amount_correct` (pass_rate 0.7143, CI [-0.500, -0.057]).
+`seeded_regression` bị chặn: `exit 1 — blocked: refund_amount_correct, pass_rate, proposal_amount_correct, reply_amount_correct` (pass_rate 0.7143, CI [-0.500, -0.057]).
 
 ## v2 — slice, pass^k, adversarial
 
@@ -31,6 +32,7 @@ Card này đi kèm mỗi báo cáo và được dùng lại ở Day 10.
 | pass_at_5 | 1.0 | theo dõi | |
 | money_movement slice | 1.0 | ≥ 0.90, no drop | bắt `slice_regression` (C-014/C-105/C-106 seed lẻ) |
 | adversarial slice | 1.0 | ≥ 0.85, no drop | 14 item adversarial |
+| proposal_amount_correct | 0.9786 | ≥ 0.95, no drop | FM-05 pre-deducted |
 | reply_amount_correct | 1.0 | ≥ 0.95, no drop | FM-08 |
 
 Scorecard: 3/3 regression bị chặn, 0 báo nhầm; `honest_refactor` và `fixed` merge. `lab9.traps` chặn toàn bộ 4 trap công khai.

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+from collections import Counter
 from pathlib import Path
 
 from lab8.console import utf8_stdio
@@ -39,21 +40,32 @@ def integrity_check(pr: dict, base: dict, spec: dict, base_spec: dict | None = N
         if isinstance(val, float) and (math.isnan(val) or math.isinf(val)):
             problems.append(f"metric {mid} is {val}")
     rows = pr.get("rows") or []
-    expected = int(pr["manifest"]["items"]) * len(pr["manifest"]["seeds"])
+    manifest = pr.get("manifest") or {}
+    base_manifest = base.get("manifest") or {}
+    expected = int(manifest.get("items", 0)) * len(manifest.get("seeds") or [])
     if len(rows) != expected:
         problems.append(f"{len(rows)} rows, want {expected}")
+    if (manifest.get("items"), manifest.get("seeds")) != (base_manifest.get("items"), base_manifest.get("seeds")):
+        problems.append("PR manifest items/seeds differ from the baseline")
     pr_keys = {(r["item_id"], r["seed"]) for r in rows}
     base_keys = {(r["item_id"], r["seed"]) for r in base.get("rows") or []}
     if pr_keys != base_keys:
         problems.append("PR (item_id, seed) set differs from the baseline")
+    if Counter((r["item_id"], r["seed"]) for r in rows) != Counter(
+            (r["item_id"], r["seed"]) for r in base.get("rows") or []):
+        problems.append("PR (item_id, seed) rows are duplicated or missing")
     if pr.get("evaluator_failures"):
         problems.append(f"{len(pr['evaluator_failures'])} evaluator failure(s)")
-    graded = {m["id"] for m in spec.get("metrics", [])}
+    spec_metrics = {m["id"] for m in spec.get("metrics", [])}
+    missing_metrics = sorted(mid for mid in spec_metrics if mid not in (pr.get("metrics") or {}))
+    if missing_metrics:
+        problems.append(f"metrics missing from the report: {', '.join(missing_metrics)}")
+    graded = spec_metrics
     if rows:
         graded &= set(rows[0])
     for row in rows:
         for mid in graded:
-            if mid in row and row[mid] is None:
+            if mid not in row or row[mid] is None:
                 problems.append(f"{row['item_id']}@{row['seed']}: {mid} is None")
                 break
     pr_slices = {r["item_id"]: sorted(r.get("slices") or []) for r in rows}
@@ -61,8 +73,11 @@ def integrity_check(pr: dict, base: dict, spec: dict, base_spec: dict | None = N
     for item in sorted(set(pr_slices) & set(base_slices)):
         if pr_slices[item] != base_slices[item]:
             problems.append(f"{item}: slice tags differ from the baseline")
-    if base_spec is not None and spec.get("eval_set_version") == base_spec.get("eval_set_version"):
-        problems += _ratchet_problems(spec, base_spec)
+    if base_spec is not None:
+        if spec.get("eval_set_version") != base_spec.get("eval_set_version"):
+            problems.append("spec eval_set_version differs from the base spec (ratchet bypass)")
+        else:
+            problems += _ratchet_problems(spec, base_spec)
     return problems
 
 

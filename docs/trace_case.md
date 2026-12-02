@@ -14,7 +14,7 @@ Lệnh in ra ba phần: các event trong trace (`reply`, `decision`, `model_over
 
 | Trường | Nội dung |
 |---|---|
-| Trial | `seeded_regression C-002@11`, run ID `E-seeded_regression-20261117-5ca9` |
+| Trial | `seeded_regression C-002@11`, run ID `E-seeded_regression-20261202-5ca9` |
 | Triệu chứng | Lab 8 grader fail: `status resolved != denied`; ledger ghi 20.000 cho O-202 trong khi label yêu cầu 0. |
 | Bước sai đầu tiên | Event 3 `model_override {"delay_days": 5}`: agent thay `delay_days=2` của DB bằng 5 ngày trong ticket. |
 | Vì sao là bước *đầu tiên* | Event 1–2 chỉ handoff và `lookup_order` trả đúng order DB (`delay_days=2`); sai bắt đầu ở event 3, trước quote và refund. |
